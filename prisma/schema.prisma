@@ -1,0 +1,90 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Investigation {
+  id                  String   @id @default(cuid())
+  objective           String
+  status              String   @default("PLANNING") // PLANNING, WAITING_APPROVAL, EXECUTING, COMPLETED, CANCELLED, FAILED
+  maxSteps            Int      @default(3)
+  maxToolCalls        Int      @default(10)
+  maxTokens           Int      @default(25000)
+  timeoutSeconds      Int      @default(120)
+  requirePlanApproval Boolean  @default(false)
+  totalTokensUsed     Int      @default(0)
+  isMock              Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  planTasks           PlanTask[]
+  toolExecutions      ToolExecution[]
+  sourceReferences    SourceReference[]
+  report              Report?
+}
+
+model PlanTask {
+  id              String        @id @default(cuid())
+  investigationId String
+  stepOrder       Int
+  title           String
+  description     String
+  status          String        @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, FAILED
+
+  investigation   Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+}
+
+model ToolExecution {
+  id              String        @id @default(cuid())
+  investigationId String
+  stepOrder       Int
+  toolName        String
+  inputPayload    String
+  outputPayload   String
+  status          String        // SUCCESS, RETRY, FAILED
+  attemptNumber   Int           @default(1)
+  durationMs      Int           @default(0)
+  errorMessage    String?
+  createdAt       DateTime      @default(now())
+
+  investigation   Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+}
+
+model SourceReference {
+  id              String        @id @default(cuid())
+  investigationId String
+  title           String
+  url             String
+  snippet         String
+  consultedAt     DateTime      @default(now())
+
+  investigation   Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id                  String        @id @default(cuid())
+  investigationId     String        @unique
+  contentMarkdown     String
+  executiveSummary    String
+  isPartial           Boolean       @default(false)
+  generatedAt         DateTime      @default(now())
+
+  investigation       Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+  evalResult          EvalResult?
+}
+
+model EvalResult {
+  id                  String        @id @default(cuid())
+  reportId            String        @unique
+  structuralScore     Float         @default(0.0)
+  semanticScore       Float         @default(0.0)
+  groundednessScore   Float         @default(0.0)
+  evalDetails         String        @default("{}")
+  evaluatedAt         DateTime      @default(now())
+
+  report              Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}

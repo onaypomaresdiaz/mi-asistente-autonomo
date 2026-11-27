@@ -1,0 +1,60 @@
+# ==============================================================================
+# .gitignore - Mi Asistente Autónomo
+# ==============================================================================
+
+# 1. Dependencias y gestores de paquetes
+/node_modules
+/.pnp
+.pnp.js
+.yarn/cache
+
+# 2. Archivos de compilación y producción (Next.js / TypeScript)
+/.next/
+/out/
+/build
+/dist
+*.tsbuildinfo
+next-env.d.ts
+
+# 3. Credenciales y archivos de variables de entorno privados
+.env
+.env*.local
+.env.development
+.env.production
+.env.test
+!.env.example
+*.pem
+*.key
+*.cert
+
+# 4. Bases de datos locales y archivos de SQLite (persistencia de investigaciones)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+prisma/*.db
+prisma/*.db-journal
+prisma/*.sqlite
+prisma/*.sqlite-journal
+
+# 5. Pruebas automatizadas, reportes y artefactos generados
+/coverage
+/test-results
+/playwright-report
+/blob-report
+
+# 6. Registros de ejecución y logs del sistema
+*.log
+*.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 7. Archivos de sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
