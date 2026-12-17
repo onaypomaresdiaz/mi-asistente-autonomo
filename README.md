@@ -140,7 +140,7 @@ El agente no opera libremente en un bucle ciego; está encapsulado por las seis 
 
 ### 1. Clonar el Repositorio
 ```bash
-git clone https://github.com/<tu-usuario>/mi-asistente-autonomo.git
+git clone https://github.com/onaypomaresdiaz/mi-asistente-autonomo.git
 cd mi-asistente-autonomo
 ```
 
